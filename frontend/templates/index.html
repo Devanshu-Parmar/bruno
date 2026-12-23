@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRUNO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #000000;
+            --bg1: #080808;
+            --bg2: #111111;
+            --bg3: #1a1a1a;
+            --bg4: #222222;
+            --bdr: #1e1e1e;
+            --bdr2: #2a2a2a;
+            --txt: #e4e4e4;
+            --txt2: #999999;
+            --txt3: #555555;
+            --acc: #00d4ff;
+            --acc2: #7b61ff;
+            --accbg: rgba(0,212,255,0.08);
+            --accgl: rgba(0,212,255,0.35);
+            --green: #34d399;
+            --red: #f87171;
+            --orange: #fb923c;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body { display: flex; flex-direction: column; }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--bdr2); border-radius: 3px; }
+        ::selection { background: var(--accbg); color: var(--acc); }
+
+        /* ═══ TOPBAR ═══ */
+        .topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px; height: 52px; min-height: 52px;
+            border-bottom: 1px solid var(--bdr); background: var(--bg1);
+            flex-shrink: 0; z-index: 20;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 10px; }
+        .logo {
+            width: 28px; height: 28px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 14px; font-weight: 700; color: #000;
+        }
+        .logo-label { font-size: 13px; font-weight: 600; letter-spacing: 2.5px; color: var(--txt2); }
+        .topbar-center {
+            display: flex; align-items: center; gap: 6px;
+            position: absolute; left: 50%; transform: translateX(-50%);
+        }
+        .status-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--txt3); transition: background 0.3s;
+        }
+        .status-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+        .status-dot.err { background: var(--red); }
+        .status-label { font-size: 11px; color: var(--txt3); }
+        .topbar-right { display: flex; gap: 4px; }
+        .tb-btn {
+            background: none; border: 1px solid transparent; color: var(--txt3);
+            width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+        }
+        .tb-btn:hover { color: var(--txt); border-color: var(--bdr2); background: var(--bg3); }
+
+        /* ═══ CHAT AREA ═══ */
+        .chat-area {
+            flex: 1; overflow-y: auto; padding: 24px 0;
+            display: flex; flex-direction: column; gap: 2px; min-height: 0;
+        }
+
+        /* ═══ WELCOME ═══ */
+        .welcome {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 16px; text-align: center; padding: 40px; min-height: 300px;
+        }
+        .welcome-logo {
+            width: 72px; height: 72px; border-radius: 22px;
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 34px; font-weight: 700; color: #000;
+            box-shadow: 0 0 40px rgba(0,212,255,0.15), 0 0 80px rgba(123,97,255,0.1);
+        }
+        .welcome h1 { font-size: 28px; font-weight: 300; color: var(--txt); }
+        .welcome p { font-size: 15px; color: var(--txt3); }
+
+        /* ═══ MESSAGES ═══ */
+        .msg-row { padding: 12px 24px; animation: msgIn 0.25s ease; width: 100%; }
+        .msg-row:hover { background: var(--bg1); }
+        @keyframes msgIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+        .msg-row.user { padding-left: 15%; }
+        .msg-row.bruno { padding-right: 10%; }
+        .msg-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .msg-avatar {
+            width: 22px; height: 22px; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 700; flex-shrink: 0;
+        }
+        .msg-row.user .msg-avatar { background: var(--bg4); color: var(--txt2); }
+        .msg-row.bruno .msg-avatar { background: linear-gradient(135deg, var(--acc), var(--acc2)); color: #000; }
+        .msg-name { font-size: 12px; font-weight: 600; color: var(--txt2); }
+        .msg-time { font-size: 10px; color: var(--txt3); margin-left: auto; }
+        .msg-text {
+            font-size: 14px; line-height: 1.7; color: var(--txt);
+            white-space: pre-wrap; word-wrap: break-word; padding-left: 30px;
+        }
+        .msg-row.user .msg-text { color: var(--txt2); }
+
+        .word { display: inline; animation: wordIn 0.12s ease; }
+        @keyframes wordIn { from { opacity:0; filter:blur(2px); } to { opacity:1; filter:blur(0); } }
+
+        .thinking-row { padding: 12px 24px; display: flex; align-items: center; gap: 10px; animation: msgIn 0.2s ease; }
+        .thinking-dots { display: flex; gap: 4px; }
+        .thinking-dots span {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--acc);
+            animation: dotBounce 1.2s ease-in-out infinite;
+        }
+        .thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+        @keyframes dotBounce {
+            0%,80%,100% { transform: scale(0.5); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .thinking-label { font-size: 12px; color: var(--txt3); }
+
+        /* ═══ VOICE OVERLAY ═══ */
+        .voice-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg); z-index: 100;
+            display: none; flex-direction: column; align-items: center;
+            justify-content: center; gap: 40px;
+        }
+        .voice-overlay.active { display: flex; }
+
+        .voice-close {
+            position: absolute; top: 16px; right: 20px;
+            background: none; border: 1px solid var(--bdr2); color: var(--txt3);
+            width: 36px; height: 36px; border-radius: 10px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; z-index: 5;
+        }
+        .voice-close:hover { color: var(--txt); border-color: var(--txt3); }
+
+        .orb-wrap {
+            --level: 0;
+            position: relative; width: 240px; height: 240px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .orb-core {
+            width: 80px; height: 80px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #444, #111);
+            position: relative; z-index: 3;
+            transition: transform 0.07s ease-out, box-shadow 0.07s ease-out;
+            transform: scale(calc(1 + var(--level) * 0.6));
+            box-shadow: 0 0 calc(10px + var(--level) * 50px) var(--accgl), inset 0 0 20px rgba(0,0,0,0.4);
+        }
+        .orb-core::after {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 28px; height: 28px; border-radius: 50%; background: var(--acc);
+            transform: translate(-50%, -50%) scale(calc(0.8 + var(--level) * 0.5));
+            box-shadow: 0 0 calc(8px + var(--level) * 25px) var(--accgl);
+            transition: transform 0.07s ease-out, box-shadow 0.07s ease-out;
+        }
+        .orb-glow {
+            position: absolute; width: 160px; height: 160px; border-radius: 50%;
+            background: radial-gradient(circle, var(--accgl), transparent 70%);
+            opacity: calc(0.1 + var(--level) * 0.6);
+            transform: scale(calc(1 + var(--level) * 0.4));
+            transition: opacity 0.1s, transform 0.1s; z-index: 1; pointer-events: none;
+        }
+        .orb-ring {
+            position: absolute; border-radius: 50%;
+            border: 1px solid rgba(0,212,255, calc(0.06 + var(--level) * 0.2));
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(calc(1 + var(--level) * 0.1));
+            transition: border-color 0.1s, transform 0.15s ease-out; pointer-events: none;
+        }
+        .r1 { width: 120px; height: 120px; }
+        .r2 { width: 160px; height: 160px; }
+        .r3 { width: 200px; height: 200px; }
+
+        .orb-idle .orb-core::after { animation: idlePulse 3s ease-in-out infinite; }
+        @keyframes idlePulse {
+            0%,100% { transform: translate(-50%,-50%) scale(0.8); opacity: 0.5; }
+            50% { transform: translate(-50%,-50%) scale(1); opacity: 1; }
+        }
+
+        .orb-listening .r1 { animation: ringPulse 2.5s ease-out infinite; }
+        .orb-listening .r2 { animation: ringPulse 2.5s ease-out 0.3s infinite; }
+        .orb-listening .r3 { animation: ringPulse 2.5s ease-out 0.6s infinite; }
+        @keyframes ringPulse {
+            0% { opacity: 0.4; transform: translate(-50%,-50%) scale(1); border-color: var(--acc); }
+            100% { opacity: 0; transform: translate(-50%,-50%) scale(1.6); border-color: transparent; }
+        }
+
+        .orb-thinking .orb-core {
+            background: conic-gradient(var(--acc), var(--bg) 30%, var(--acc2) 60%, var(--bg) 80%, var(--acc));
+            animation: thinkSpin 1.8s linear infinite;
+        }
+        .orb-thinking .orb-core::after { opacity: 0; }
+        @keyframes thinkSpin { to { transform: scale(1) rotate(360deg); } }
+
+        .orb-speaking .orb-core { animation: speakPulse 0.5s ease-in-out infinite alternate; }
+        .orb-speaking .orb-core::after {
+            background: linear-gradient(135deg, var(--acc), var(--acc2));
+            animation: speakDot 0.5s ease-in-out infinite alternate;
+        }
+        @keyframes speakPulse { 0% { transform: scale(1) scaleX(1); } 100% { transform: scale(1.15) scaleX(0.92); } }
+        @keyframes speakDot { 0% { transform: translate(-50%,-50%) scale(0.9); } 100% { transform: translate(-50%,-50%) scale(1.3); } }
+        .orb-speaking .orb-ring { border-color: rgba(123,97,255,0.1); animation: none; }
+
+        .voice-text {
+            font-size: 18px; color: var(--txt); text-align: center;
+            min-height: 28px; max-width: 500px; padding: 0 24px;
+            font-weight: 300; line-height: 1.6;
+        }
+        .voice-sub { font-size: 12px; color: var(--txt3); letter-spacing: 1px; text-transform: uppercase; }
+
+        /* ═══ INPUT BAR ═══ */
+        .input-bar {
+            padding: 12px 20px 14px; border-top: 1px solid var(--bdr);
+            background: var(--bg1); flex-shrink: 0; z-index: 20;
+        }
+        .input-row {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--bg2); border: 1px solid var(--bdr);
+            border-radius: 14px; padding: 4px 6px; transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-row:focus-within { border-color: rgba(0,212,255,0.3); box-shadow: 0 0 0 3px var(--accbg); }
+        #chatInput {
+            flex: 1; background: none; border: none; outline: none;
+            color: var(--txt); font-size: 14px; font-family: 'Inter', sans-serif; padding: 10px 8px;
+        }
+        #chatInput::placeholder { color: var(--txt3); }
+        .btn-send, .btn-mic {
+            background: none; border: none; color: var(--txt3); cursor: pointer;
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .btn-send:hover { color: var(--acc); background: var(--accbg); }
+        .btn-mic:hover { color: var(--acc); background: var(--accbg); }
+        .btn-mic.on { color: var(--acc); background: var(--accbg); box-shadow: 0 0 12px var(--accbg); }
+
+        @media (max-width: 768px) {
+            .msg-row { padding: 10px 16px; }
+            .msg-row.user { padding-left: 8%; }
+            .welcome h1 { font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-left">
+            <div class="logo">B</div>
+            <span class="logo-label">BRUNO</span>
+        </div>
+        <div class="topbar-center">
+            <div class="status-dot" id="statusDot"></div>
+            <span class="status-label" id="statusLabel">Connecting...</span>
+        </div>
+        <div class="topbar-right">
+            <button class="tb-btn" id="clearBtn" title="Clear chat">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                    <path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="chat-area" id="chatArea">
+        <div class="welcome" id="welcome">
+            <div class="welcome-logo">B</div>
+            <h1>Hey, {{ user_name }}.</h1>
+            <p>What can I help you with?</p>
+        </div>
+    </main>
+
+    <div class="voice-overlay" id="voiceOverlay">
+        <button class="voice-close" id="voiceClose">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+        <div class="orb-wrap" id="orbWrap">
+            <div class="orb-ring r1"></div>
+            <div class="orb-ring r2"></div>
+            <div class="orb-ring r3"></div>
+            <div class="orb-glow" id="orbGlow"></div>
+            <div class="orb-core" id="orbCore"></div>
+        </div>
+        <div class="voice-text" id="voiceText"></div>
+        <div class="voice-sub" id="voiceSub">Tap orb or start speaking</div>
+    </div>
+
+    <footer class="input-bar">
+        <div class="input-row">
+            <input type="text" id="chatInput" placeholder="Message Bruno..." autocomplete="off" autofocus>
+            <button class="btn-send" id="sendBtn" title="Send">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+            <button class="btn-mic" id="micBtn" title="Voice mode">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                    <path d="M19 10v2a7 7 0 01-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                </svg>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        class BrunoApp {
+        constructor() {
+            this.chatArea    = document.getElementById('chatArea');
+            this.chatInput   = document.getElementById('chatInput');
+            this.sendBtn     = document.getElementById('sendBtn');
+            this.micBtn      = document.getElementById('micBtn');
+            this.clearBtn    = document.getElementById('clearBtn');
+            this.statusDot   = document.getElementById('statusDot');
+            this.statusLabel = document.getElementById('statusLabel');
+            this.welcome     = document.getElementById('welcome');
+            this.voiceOverlay = document.getElementById('voiceOverlay');
+            this.voiceClose  = document.getElementById('voiceClose');
+            this.orbWrap     = document.getElementById('orbWrap');
+            this.voiceText   = document.getElementById('voiceText');
+            this.voiceSub    = document.getElementById('voiceSub');
+
+            this.ws = null;
+            this.voiceMode = false;
+            this.listening = false;
+            this.speaking = false;
+            this.streaming = false;
+            this.recognition = null;
+            this.synth = window.speechSynthesis;
+            this.currentUtt = null;
+
+            // Audio analyser
+            this.audioCtx = null;
+            this.analyser = null;
+            this.micStream = null;
+            this.animFrame = null;
+
+            // Interrupt detection
+            this.interruptCount = 0;
+            this.INTERRUPT_THRESHOLD = 0.3;
+            this.INTERRUPT_FRAMES = 6;
+
+            // ── WAKE WORD STATE ──
+            // sleeping = only responds to "Bruno"
+            // awake = processes any speech
+            this.voiceState = 'sleeping';
+            this.awakeTimer = null;
+            this.AWAKE_TIMEOUT = 30000; // 30 seconds
+
+            this.init();
+        }
+
+        init() {
+            this.connectWS();
+            this.bindEvents();
+            this.setupRecognition();
+        }
+
+        /* ═══ WEBSOCKET ═══ */
+
+        connectWS() {
+            const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            this.ws = new WebSocket(proto + '//' + location.host + '/ws/chat');
+            this.ws.onopen = () => this.setStatus('Ready', true);
+            this.ws.onmessage = (e) => {
+                const msg = JSON.parse(e.data);
+                if (msg.type === 'state') {
+                    if (msg.state === 'thinking') { this.showThinking(); this.setOrbState('thinking'); }
+                    else if (msg.state === 'idle') {
+                        if (this.voiceState === 'awake') this.setOrbState('listening');
+                        else this.setOrbState('idle');
+                    }
+                } else if (msg.type === 'response') {
+                    this.hideThinking();
+                    this.handleResponse(msg.text, msg.elapsed);
+                }
+            };
+            this.ws.onclose = () => { this.setStatus('Disconnected', false); setTimeout(() => this.connectWS(), 3000); };
+            this.ws.onerror = () => this.setStatus('Error', false);
+        }
+
+        setStatus(text, ok) {
+            if (this.statusLabel) this.statusLabel.textContent = text;
+            if (this.statusDot) {
+                this.statusDot.className = 'status-dot';
+                if (ok === true) this.statusDot.classList.add('ok');
+                else if (ok === false) this.statusDot.classList.add('err');
+            }
+        }
+
+        /* ═══ EVENTS ═══ */
+
+        bindEvents() {
+            if (this.chatInput) this.chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.send(); }
+            });
+            if (this.sendBtn) this.sendBtn.addEventListener('click', () => this.send());
+            if (this.micBtn) this.micBtn.addEventListener('click', () => this.toggleVoice());
+            if (this.clearBtn) this.clearBtn.addEventListener('click', () => this.clearChat());
+            if (this.voiceClose) this.voiceClose.addEventListener('click', () => this.toggleVoice());
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && this.voiceMode) this.toggleVoice();
+            });
+        }
+
+        /* ═══ TEXT CHAT SEND ═══ */
+
+        send() {
+            if (!this.chatInput) return;
+            const text = this.chatInput.value.trim();
+            if (!text || !this.ws || this.ws.readyState !== 1) return;
+            if (this.speaking) this.stopSpeaking();
+            this.streaming = false;
+            this.hideWelcome();
+            this.addMsg('user', text);
+            this.chatInput.value = '';
+            this.ws.send(JSON.stringify({ type: 'chat', text: text }));
+        }
+
+        handleResponse(text, elapsed) {
+            this.addMsgStreaming('bruno', text, elapsed, this.voiceMode && this.voiceState === 'awake');
+        }
+
+        /* ═══ MESSAGES ═══ */
+
+        addMsg(role, text, elapsed) {
+            this.hideWelcome();
+            if (!this.chatArea) return;
+            const row = document.createElement('div');
+            row.className = 'msg-row ' + role;
+            const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+            const name = role === 'user' ? 'You' : 'Bruno';
+            const init = role === 'user' ? 'Y' : 'B';
+            const ts = elapsed ? now + ' \u00b7 ' + elapsed + 's' : now;
+            row.innerHTML =
+                '<div class="msg-header">' +
+                '<div class="msg-avatar">' + init + '</div>' +
+                '<span class="msg-name">' + name + '</span>' +
+                '<span class="msg-time">' + ts + '</span>' +
+                '</div>' +
+                '<div class="msg-text">' + this.esc(text) + '</div>';
+            this.chatArea.appendChild(row);
+            this.scroll();
+        }
+
+        async addMsgStreaming(role, text, elapsed, withTTS) {
+            this.hideWelcome();
+            if (!this.chatArea) return;
+            this.streaming = true;
+
+            const row = document.createElement('div');
+            row.className = 'msg-row ' + role;
+            const now = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+            const ts = elapsed ? now + ' \u00b7 ' + elapsed + 's' : now;
+            row.innerHTML =
+                '<div class="msg-header"><div class="msg-avatar">B</div>' +
+                '<span class="msg-name">Bruno</span><span class="msg-time">' + ts + '</span></div>' +
+                '<div class="msg-text"></div>';
+            this.chatArea.appendChild(row);
+            const target = row.querySelector('.msg-text');
+
+            if (withTTS) this.speak(text);
+            if (this.voiceMode && this.voiceText) this.voiceText.textContent = '';
+
+            const words = text.split(' ');
+
+            // Calculate delay per word to match TTS duration
+            // Average speaking rate: ~150 words per minute = ~400ms per word
+            // But TTS at rate 0.95 is slightly slower
+            // For text-only (no TTS): show faster
+            let msPerWord;
+            if (withTTS) {
+                // Sync to speech: ~150 WPM at rate 0.95 ≈ 420ms per word
+                // But short words are faster, long words slower
+                const avgWordLen = text.length / words.length;
+                msPerWord = Math.round(350 + avgWordLen * 15); // ~380-450ms
+            } else {
+                // Text only: faster streaming
+                msPerWord = words.length > 80 ? 25 : words.length > 30 ? 50 : 70;
+            }
+
+            for (let i = 0; i < words.length; i++) {
+                if (!this.streaming) break;
+                const sp = document.createElement('span');
+                sp.className = 'word';
+                sp.textContent = words[i] + ' ';
+                target.appendChild(sp);
+                if (this.voiceMode && this.streaming && this.voiceText) {
+                    const s = Math.max(0, i - 14);
+                    this.voiceText.textContent = words.slice(s, i+1).join(' ');
+                }
+                this.scroll();
+
+                // Per-word delay: longer words take longer to say
+                const wordDelay = withTTS
+                    ? Math.round(msPerWord * (0.7 + words[i].length * 0.06))
+                    : msPerWord;
+                await new Promise(r => setTimeout(r, wordDelay));
+            }
+            this.streaming = false;
+        }
+
+        showThinking() {
+            if (!this.chatArea || document.getElementById('thinkingEl')) return;
+            const d = document.createElement('div');
+            d.id = 'thinkingEl'; d.className = 'thinking-row';
+            d.innerHTML = '<div class="msg-avatar" style="background:linear-gradient(135deg,var(--acc),var(--acc2));color:#000;font-size:10px;font-weight:700;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;">B</div>' +
+                '<div class="thinking-dots"><span></span><span></span><span></span></div>' +
+                '<span class="thinking-label">Thinking...</span>';
+            this.chatArea.appendChild(d);
+            this.scroll();
+        }
+
+        hideThinking() { const el = document.getElementById('thinkingEl'); if (el) el.remove(); }
+        hideWelcome() { if (this.welcome) this.welcome.style.display = 'none'; }
+        clearChat() {
+            if (!this.chatArea) return;
+            this.chatArea.innerHTML = '';
+            if (this.welcome) { this.welcome.style.display = 'flex'; this.chatArea.appendChild(this.welcome); }
+        }
+        scroll() { if (this.chatArea) requestAnimationFrame(() => { this.chatArea.scrollTop = this.chatArea.scrollHeight; }); }
+
+        /* ═══ VOICE MODE ═══ */
+
+        toggleVoice() {
+            this.voiceMode = !this.voiceMode;
+            if (this.voiceMode) {
+                if (this.voiceOverlay) this.voiceOverlay.classList.add('active');
+                if (this.micBtn) this.micBtn.classList.add('on');
+                if (this.voiceText) this.voiceText.textContent = '';
+                // Start in sleeping state — waiting for "Bruno"
+                this.voiceState = 'sleeping';
+                this.setOrbState('idle');
+                if (this.voiceSub) this.voiceSub.textContent = 'Say "Bruno" to wake me';
+                this.setupAudio().then(() => this.startListening());
+            } else {
+                if (this.voiceOverlay) this.voiceOverlay.classList.remove('active');
+                if (this.micBtn) this.micBtn.classList.remove('on');
+                this.voiceState = 'sleeping';
+                this.stopListening();
+                this.stopSpeaking();
+                this.streaming = false;
+                this.teardownAudio();
+                this.clearAwakeTimer();
+            }
+        }
+
+        setOrbState(state) {
+            if (!this.voiceOverlay) return;
+            const isActive = this.voiceOverlay.classList.contains('active');
+            this.voiceOverlay.className = 'voice-overlay';
+            if (isActive) this.voiceOverlay.classList.add('active');
+            const m = {idle:'orb-idle', listening:'orb-listening', thinking:'orb-thinking', speaking:'orb-speaking'};
+            if (m[state]) this.voiceOverlay.classList.add(m[state]);
+        }
+
+        /* ═══ WAKE WORD / SLEEP LOGIC ═══ */
+
+        wakeUp() {
+            console.log('WAKE UP!');
+            this.voiceState = 'awake';
+            this.resetAwakeTimer();
+            this.setOrbState('listening');
+            if (this.voiceSub) this.voiceSub.textContent = 'Listening...';
+            // Play a subtle beep via Web Audio
+            this.playBeep(800, 0.12);
+        }
+
+        goToSleep() {
+            console.log('SLEEP');
+            this.voiceState = 'sleeping';
+            this.clearAwakeTimer();
+            this.setOrbState('idle');
+            if (this.voiceSub) this.voiceSub.textContent = 'Say "Bruno" to wake me';
+            if (this.voiceText) this.voiceText.textContent = '';
+        }
+
+        resetAwakeTimer() {
+            this.clearAwakeTimer();
+            this.awakeTimer = setTimeout(() => {
+                if (this.voiceState === 'awake' && !this.speaking) {
+                    console.log('Awake timeout — sleeping');
+                    this.goToSleep();
+                }
+            }, this.AWAKE_TIMEOUT);
+        }
+
+        clearAwakeTimer() {
+            if (this.awakeTimer) { clearTimeout(this.awakeTimer); this.awakeTimer = null; }
+        }
+
+        // Check if text contains "Bruno" wake word
+        checkWakeWord(text) {
+            const lower = text.toLowerCase();
+            const wakeWords = ['bruno', 'hey bruno', 'brno', 'pruno', 'brew no'];
+            return wakeWords.some(w => lower.includes(w));
+        }
+
+        // Remove wake word from text, return remaining command
+        removeWakeWord(text) {
+            let clean = text;
+            const patterns = ['hey bruno', 'hey, bruno', 'hey brno', 'hey pruno', 'bruno,', 'bruno'];
+            for (const p of patterns) {
+                const idx = clean.toLowerCase().indexOf(p);
+                if (idx !== -1) {
+                    clean = clean.substring(0, idx) + clean.substring(idx + p.length);
+                }
+            }
+            return clean.replace(/^\s*[,.:;!?]\s*/, '').trim();
+        }
+
+        playBeep(freq, duration) {
+            try {
+                if (!this.audioCtx) return;
+                const osc = this.audioCtx.createOscillator();
+                const gain = this.audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(this.audioCtx.destination);
+                osc.frequency.value = freq;
+                gain.gain.value = 0.15;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + duration);
+                osc.stop(this.audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        /* ═══ AUDIO ANALYSER ═══ */
+
+        async setupAudio() {
+            try {
+                this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                this.analyser = this.audioCtx.createAnalyser();
+                this.analyser.fftSize = 256;
+                this.analyser.smoothingTimeConstant = 0.8;
+                this.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const src = this.audioCtx.createMediaStreamSource(this.micStream);
+                src.connect(this.analyser);
+                this.animateOrb();
+            } catch (e) { console.warn('Audio setup:', e); }
+        }
+
+        animateOrb() {
+            if (!this.analyser || !this.voiceMode) return;
+
+            const data = new Uint8Array(this.analyser.frequencyBinCount);
+            this.analyser.getByteFrequencyData(data);
+            const sum = data.reduce((a,b) => a+b, 0);
+            const avg = sum / data.length;
+            const level = Math.min(avg / 100, 1);
+
+            if (this.orbWrap) {
+                const cur = parseFloat(this.orbWrap.style.getPropertyValue('--level')) || 0;
+                const smoothed = cur * 0.6 + level * 0.4;
+                this.orbWrap.style.setProperty('--level', smoothed.toFixed(3));
+            }
+
+            // Interrupt detection while speaking
+            if (this.speaking) {
+                if (level > this.INTERRUPT_THRESHOLD) {
+                    this.interruptCount++;
+                    if (this.interruptCount >= this.INTERRUPT_FRAMES) {
+                        this.handleVoiceInterrupt();
+                    }
+                } else {
+                    this.interruptCount = Math.max(0, this.interruptCount - 1);
+                }
+            } else {
+                this.interruptCount = 0;
+            }
+
+            this.animFrame = requestAnimationFrame(() => this.animateOrb());
+        }
+
+        handleVoiceInterrupt() {
+            console.log('INTERRUPTED by voice');
+            this.interruptCount = 0;
+            this.stopSpeaking();
+            this.streaming = false;
+            if (this.voiceSub) this.voiceSub.textContent = 'Interrupted \u2014 listening...';
+            if (this.voiceText) this.voiceText.textContent = '';
+            this.setOrbState('listening');
+            this.startListening();
+            this.resetAwakeTimer();
+        }
+
+        teardownAudio() {
+            if (this.animFrame) cancelAnimationFrame(this.animFrame);
+            if (this.micStream) { this.micStream.getTracks().forEach(t => t.stop()); this.micStream = null; }
+            if (this.audioCtx) { this.audioCtx.close(); this.audioCtx = null; }
+            this.analyser = null;
+        }
+
+        /* ═══ SPEECH RECOGNITION ═══ */
+
+        setupRecognition() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) return;
+            this.recognition = new SR();
+            this.recognition.continuous = true;
+            this.recognition.interimResults = true;
+            this.recognition.lang = 'en-US';
+
+            this.recognition.onresult = (e) => {
+                let interim = '', final = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    const t = e.results[i][0].transcript;
+                    if (e.results[i].isFinal) final += t; else interim += t;
+                }
+
+                // Show interim/final in voice text
+                if (this.voiceMode && this.voiceText) {
+                    this.voiceText.textContent = final || interim;
+                }
+
+                if (final) {
+                    this.handleVoiceInput(final.trim());
+                }
+            };
+
+            this.recognition.onend = () => {
+                this.listening = false;
+                if (this.voiceMode && !this.speaking) {
+                    setTimeout(() => {
+                        if (this.voiceMode && !this.speaking) this.startListening();
+                    }, 400);
+                }
+            };
+
+            this.recognition.onerror = (e) => {
+                this.listening = false;
+                if (e.error === 'no-speech' || e.error === 'aborted') {
+                    if (this.voiceMode && !this.speaking) setTimeout(() => this.startListening(), 800);
+                }
+            };
+        }
+
+        startListening() {
+            if (!this.recognition) return;
+            this.listening = true;
+            try { this.recognition.start(); } catch(e) {}
+        }
+
+        stopListening() {
+            if (this.recognition && this.listening) {
+                try { this.recognition.stop(); } catch(e) {}
+                this.listening = false;
+            }
+        }
+
+        /* ═══ VOICE INPUT HANDLER (wake word + sleep + process) ═══ */
+
+        handleVoiceInput(text) {
+            if (!text) return;
+            const lower = text.toLowerCase().trim();
+
+            // ── SLEEP COMMAND (works in any state) ──
+            const sleepPhrases = ['go to sleep', 'sleep now', 'sleep mode', 'stop listening', 'good night'];
+            if (lower === 'sleep' || sleepPhrases.some(p => lower.includes(p))) {
+                this.stopSpeaking();
+                this.streaming = false;
+                this.speak('Going to sleep. Say Bruno when you need me.');
+                setTimeout(() => this.goToSleep(), 2500);
+                return;
+            }
+
+            // ── STATE: SLEEPING — only respond to "Bruno" ──
+            if (this.voiceState === 'sleeping') {
+                if (this.checkWakeWord(text)) {
+                    // Extract command after "Bruno"
+                    const command = this.removeWakeWord(text);
+                    this.wakeUp();
+
+                    if (command && command.length > 2) {
+                        // "Bruno what's the weather" → process "what's the weather"
+                        this.processCommand(command);
+                    } else {
+                        // Just "Bruno" → acknowledge
+                        if (this.voiceSub) this.voiceSub.textContent = "I'm listening...";
+                    }
+                } else {
+                    // Not a wake word — ignore, stay sleeping
+                    // But show what was heard briefly
+                    if (this.voiceText) {
+                        this.voiceText.textContent = '';  // Clear non-wake text
+                    }
+                }
+                return;
+            }
+
+            // ── STATE: AWAKE — process any speech ──
+            if (this.voiceState === 'awake') {
+                // Check if they said "Bruno" again — just acknowledge
+                if (this.checkWakeWord(text)) {
+                    const command = this.removeWakeWord(text);
+                    if (command && command.length > 2) {
+                        this.processCommand(command);
+                    } else {
+                        this.playBeep(800, 0.1);
+                        if (this.voiceSub) this.voiceSub.textContent = "I'm listening...";
+                        this.resetAwakeTimer();
+                    }
+                    return;
+                }
+
+                // Barge-in: stop speaking if Bruno is talking
+                if (this.speaking) {
+                    this.stopSpeaking();
+                    this.streaming = false;
+                }
+
+                this.processCommand(text);
+            }
+        }
+
+        processCommand(text) {
+            this.resetAwakeTimer();
+            this.hideWelcome();
+            this.addMsg('user', text);
+            if (this.voiceText) this.voiceText.textContent = '';
+            this.setOrbState('thinking');
+            if (this.voiceSub) this.voiceSub.textContent = 'Thinking...';
+
+            if (this.ws && this.ws.readyState === 1) {
+                this.ws.send(JSON.stringify({ type: 'chat', text: text }));
+            }
+        }
+
+        /* ═══ TTS ═══ */
+
+        speak(text) {
+            if (!this.synth) return;
+            this.synth.cancel();
+            const clean = this.cleanSpeech(text);
+            if (!clean) return;
+
+            this.stopListening();
+
+            this.currentUtt = new SpeechSynthesisUtterance(clean);
+            this.currentUtt.rate = 1.05;
+            this.currentUtt.pitch = 1.0;
+            this.currentUtt.volume = 1.0;
+
+            const voices = this.synth.getVoices();
+            // Prefer deep male voices
+            const pick =
+                voices.find(v => v.name.includes('Google UK English Male'))
+                || voices.find(v => v.name.includes('Microsoft David'))
+                || voices.find(v => v.name.includes('Microsoft Mark'))
+                || voices.find(v => v.name.includes('Google US English') && v.name.includes('Male'))
+                || voices.find(v => v.name.includes('Daniel') && v.lang.startsWith('en'))
+                || voices.find(v => v.name.includes('Male') && v.lang.startsWith('en'))
+                || voices.find(v => v.name.includes('David'))
+                || voices.find(v => v.lang.startsWith('en') && v.localService)
+                || voices.find(v => v.lang.startsWith('en'));
+            if (pick) this.currentUtt.voice = pick;
+            this.currentUtt.rate = 0.95;   // Slightly slower = deeper feel
+            this.currentUtt.pitch = 0.85;  // Lower pitch = male
+
+            this.currentUtt.onstart = () => {
+                this.speaking = true;
+                this.interruptCount = 0;
+                this.setOrbState('speaking');
+                if (this.voiceSub) this.voiceSub.textContent = 'Speaking... talk to interrupt';
+            };
+
+            this.currentUtt.onend = () => {
+                this.speaking = false;
+                this.interruptCount = 0;
+                if (this.voiceMode) {
+                    if (this.voiceState === 'awake') {
+                        this.setOrbState('listening');
+                        if (this.voiceSub) this.voiceSub.textContent = 'Listening...';
+                        this.resetAwakeTimer();
+                    } else {
+                        this.setOrbState('idle');
+                        if (this.voiceSub) this.voiceSub.textContent = 'Say "Bruno" to wake me';
+                    }
+                    setTimeout(() => this.startListening(), 300);
+                }
+            };
+
+            this.currentUtt.onerror = () => {
+                this.speaking = false;
+                this.interruptCount = 0;
+                if (this.voiceMode) setTimeout(() => this.startListening(), 300);
+            };
+
+            this.synth.speak(this.currentUtt);
+        }
+
+        stopSpeaking() {
+            if (this.synth) this.synth.cancel();
+            this.speaking = false;
+            this.currentUtt = null;
+            this.interruptCount = 0;
+            this.streaming = false;  // Always stop text streaming when speech stops
+        }
+
+        cleanSpeech(t) {
+            return t.replace(/[^\x20-\x7E\n]/g, '').replace(/\*\*/g, '').replace(/#{1,4}\s*/g, '')
+                .replace(/```[\s\S]*?```/g, 'code omitted').replace(/`([^`]+)`/g, '$1')
+                .replace(/https?:\/\/\S+/g, 'link').replace(/\n+/g, '. ').replace(/\s{2,}/g, ' ').trim();
+        }
+
+        /* ═══ UTILS ═══ */
+        esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { window.bruno = new BrunoApp(); });
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    </script>
+</body>
+</html>

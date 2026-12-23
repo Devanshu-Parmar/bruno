@@ -1,0 +1,125 @@
+# ============================================================
+# BRUNO — AI Models Configuration
+# Which models to use for each capability
+# ============================================================
+
+# ─── LOCAL LLM (via Ollama) ───
+llm:
+  # Primary model — balanced speed & quality
+  backend: ollama
+  ollama_model: "llama3.1:8b"
+  ollama_host: "http://localhost:11434"
+  
+  # Generation parameters
+  context_length: 8192
+  temperature: 0.7
+  max_tokens: 1024
+  top_p: 0.9
+  repeat_penalty: 1.1
+  
+  # Fallback model (smaller, faster)
+  fallback_model: "llama3.2:3b"
+  
+  # llama.cpp fallback (if Ollama unavailable)
+  llamacpp_model_path: "./models/llm/llama-3.1-8b-instruct-q4_k_m.gguf"
+
+  # Model selection by task (optional optimization)
+  task_models:
+    conversation: "llama3.1:8b"
+    classification: "llama3.2:3b"     # Faster for simple tasks
+    summarization: "llama3.1:8b"
+    code: "llama3.1:8b"
+
+
+# ─── SPEECH-TO-TEXT ───
+stt:
+  # Primary: faster-whisper (best accuracy)
+  engine: "faster-whisper"
+  whisper_model_size: "base"          # tiny | base | small | medium | large-v3
+  whisper_device: "cpu"               # cpu | cuda
+  whisper_compute_type: "int8"        # int8 | float16 | float32
+  language: "en"
+  beam_size: 5
+  
+  # Model size guide:
+  #   tiny   — ~75MB,  fastest,  lower accuracy
+  #   base   — ~150MB, fast,     good accuracy     ← RECOMMENDED
+  #   small  — ~500MB, moderate, better accuracy
+  #   medium — ~1.5GB, slower,   high accuracy
+  #   large  — ~3GB,   slowest,  best accuracy
+  
+  # Fallback: Vosk (ultra-lightweight, fully offline)
+  vosk_model_path: "./models/stt/vosk-model-small-en-us-0.15"
+
+
+# ─── TEXT-TO-SPEECH ───
+tts:
+  # Primary: Piper (fast, natural-sounding)
+  engine: "piper"
+  piper_model: "en_US-lessac-medium"
+  piper_model_path: "./models/tts/en_US-lessac-medium.onnx"
+  piper_speaker_id: 0
+  speed: 1.0
+  
+  # Available Piper voices:
+  #   en_US-lessac-medium     — Clear American male      ← RECOMMENDED
+  #   en_US-amy-medium        — American female
+  #   en_US-ryan-medium       — American male (deeper)
+  #   en_GB-alan-medium       — British male
+  #   en_GB-southern_english_female-low — British female
+  #
+  # Browse all: https://rhasspy.github.io/piper-samples/
+  
+  # Fallback: Coqui TTS (higher quality but slower)
+  coqui_model: "tts_models/en/ljspeech/tacotron2-DDC"
+
+
+# ─── WAKE WORD DETECTION ───
+wake_word:
+  engine: "openwakeword"
+  phrase: "hey_bruno"
+  threshold: 0.5
+  
+  # OpenWakeWord built-in models:
+  #   "hey_jarvis"
+  #   "alexa"
+  #   "hey_mycroft"
+  #   "timer"
+  #
+  # Custom models can be trained with openWakeWord
+
+
+# ─── SENTENCE EMBEDDINGS (for memory/RAG) ───
+embeddings:
+  model: "all-MiniLM-L6-v2"
+  # Alternatives:
+  #   all-MiniLM-L6-v2        — 80MB, fast, good quality   ← RECOMMENDED
+  #   all-MiniLM-L12-v2       — 120MB, better quality
+  #   all-mpnet-base-v2       — 420MB, best quality
+  #   paraphrase-MiniLM-L3-v2 — 60MB, fastest
+
+
+# ─── SENTIMENT ANALYSIS ───
+sentiment:
+  # Text sentiment
+  text_model: "distilbert-base-uncased-finetuned-sst-2-english"
+  # Voice emotion (via librosa features)
+  voice_enabled: true
+
+
+# ─── HARDWARE RECOMMENDATIONS ───
+# 
+# Minimum (8GB RAM):
+#   LLM:     llama3.2:3b
+#   STT:     whisper tiny
+#   TTS:     piper
+#   
+# Recommended (16GB RAM):
+#   LLM:     llama3.1:8b
+#   STT:     whisper base
+#   TTS:     piper
+#
+# High-end (32GB+ RAM or GPU):
+#   LLM:     llama3.1:8b (or 70b quantized)
+#   STT:     whisper medium/large-v3
+#   TTS:     coqui

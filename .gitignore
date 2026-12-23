@@ -1,0 +1,56 @@
+# ─── Environment ───
+.env
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ─── Models (large files) ───
+models/
+voice/wake_word/models/*.tflite
+voice/wake_word/models/*.onnx
+voice/stt/models/
+voice/tts/models/
+mood/models/
+
+# ─── Data & Databases ───
+data/
+memory/db/chroma/*
+!memory/db/chroma/.gitkeep
+memory/db/sqlite/*
+!memory/db/sqlite/.gitkeep
+memory/db/profiles/*
+!memory/db/profiles/.gitkeep
+
+# ─── Auth Credentials ───
+auth/credentials/*
+!auth/credentials/.gitkeep
+*.json
+!config/*.json
+!package.json
+
+# ─── IDE ───
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ─── OS ───
+.DS_Store
+Thumbs.db
+
+# ─── Logs ───
+logs/
+*.log
+
+# ─── Temp ───
+tmp/
+temp/
+*.tmp

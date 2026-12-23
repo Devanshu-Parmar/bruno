@@ -1,0 +1,155 @@
+# ============================================================
+# BRUNO — Tools Configuration
+# Enable/disable individual tools
+# Set to false to disable a tool entirely
+# ============================================================
+
+tools:
+  # ─── COMMUNICATION ───
+  gmail: true
+  whatsapp: true
+  sms: false            # Requires KDE Connect or ADB
+  voip: false           # Experimental
+
+  # ─── PRODUCTIVITY ───
+  calendar: true
+  reminder: true
+  contacts: true
+  
+  # Document Creation
+  pdf: true
+  word: true
+  excel: true
+  powerpoint: true
+
+  # ─── INTELLIGENCE ───
+  weather: true
+  news: true
+  calculator: true
+  unit_converter: true
+  code_helper: true
+  recipe: true
+  entertainment: true   # Movies, books
+  quotes: true          # Jokes, facts, motivation
+
+  # ─── TRAVEL ───
+  maps: true
+  traffic: true
+  flight: true
+  hotel: true
+  itinerary: true
+
+  # ─── LIFESTYLE ───
+  music: true
+  fitness: false        # Requires Google Fit setup
+  birthday: true
+
+  # ─── SYSTEM ───
+  system_control: false  # Shutdown, volume, brightness (safety)
+
+
+# ─── TOOL DESCRIPTIONS (used by the agent for tool selection) ───
+tool_descriptions:
+  gmail: >
+    Read, send, reply, search, summarize, draft, and delete emails via Gmail.
+    Use for any email-related task.
+    
+  whatsapp: >
+    Send and read WhatsApp messages. Requires WhatsApp Web bridge.
+    
+  calendar: >
+    View, add, edit, and delete Google Calendar events.
+    Check for scheduling conflicts.
+    
+  reminder: >
+    Set, list, edit, and delete reminders and alarms.
+    Fires notifications at the specified time.
+    
+  contacts: >
+    Look up, add, and manage contacts. Search by name, email, or phone.
+    
+  weather: >
+    Get current weather and forecasts for any city. Uses Open-Meteo (free).
+    
+  news: >
+    Get latest news headlines from RSS feeds. Summarize articles.
+    
+  calculator: >
+    Perform mathematical calculations, solve equations, unit conversions.
+    
+  unit_converter: >
+    Convert between units (temperature, distance, weight, currency, etc.).
+    
+  code_helper: >
+    Help write, explain, debug, and review code in any language.
+    
+  recipe: >
+    Find recipes by ingredients, cuisine, or dish name.
+    
+  entertainment: >
+    Recommend movies, books, TV shows, music based on preferences.
+    
+  quotes: >
+    Tell jokes, share fun facts, or give motivational quotes.
+    
+  maps: >
+    Get directions, distances, and estimated travel times.
+    Uses OpenStreetMap (free).
+    
+  traffic: >
+    Check current traffic conditions for a route.
+    
+  flight: >
+    Track flights, check status, find flight info.
+    
+  hotel: >
+    Search and compare hotel prices for a destination.
+    
+  itinerary: >
+    Create a complete trip itinerary with suggestions.
+    
+  music: >
+    Control music playback. Play songs, albums, playlists.
+    Supports Spotify and local files.
+    
+  fitness: >
+    Track workouts, steps, and health metrics.
+    
+  birthday: >
+    Store birthdays, get reminders, send auto-wishes.
+    
+  pdf: >
+    Create PDF documents from text, data, or templates.
+    
+  word: >
+    Create Word (.docx) documents.
+    
+  excel: >
+    Create Excel (.xlsx) spreadsheets with data and formulas.
+    
+  powerpoint: >
+    Create PowerPoint (.pptx) presentations.
+
+
+# ─── TOOL SAFETY LEVELS ───
+# safe:        Execute without confirmation
+# confirm:     Ask user before executing
+# restricted:  Require explicit permission
+
+tool_safety:
+  gmail_read: safe
+  gmail_send: confirm
+  gmail_delete: confirm
+  calendar_read: safe
+  calendar_add: confirm
+  calendar_delete: confirm
+  whatsapp_send: confirm
+  reminder_set: safe
+  reminder_delete: confirm
+  document_create: safe
+  weather: safe
+  news: safe
+  calculator: safe
+  maps: safe
+  music_play: safe
+  music_stop: safe

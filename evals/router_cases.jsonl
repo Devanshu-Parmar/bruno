@@ -1,0 +1,52 @@
+{"text": "will it rain in Surat tomorrow", "intent": "weather"}
+{"text": "do I need an umbrella today", "intent": "weather"}
+{"text": "what's the temperature outside", "intent": "weather"}
+{"text": "is it going to be humid this evening", "intent": "weather"}
+{"text": "any new emails from the college", "intent": "email"}
+{"text": "read my last three mails", "intent": "email"}
+{"text": "draft a mail to my professor about the leave", "intent": "email"}
+{"text": "did anyone write to me this morning", "intent": "email"}
+{"text": "what do I have on Friday", "intent": "calendar"}
+{"text": "schedule a meeting with Rahul at 4", "intent": "calendar"}
+{"text": "am I free tomorrow afternoon", "intent": "calendar"}
+{"text": "move my dentist appointment to Monday", "intent": "calendar"}
+{"text": "remind me to pay the electricity bill", "intent": "reminder"}
+{"text": "wake me up at 6", "intent": "reminder"}
+{"text": "set a timer for ten minutes", "intent": "reminder"}
+{"text": "don't let me forget the milk", "intent": "reminder"}
+{"text": "what's Priya's number", "intent": "contacts"}
+{"text": "find the phone number of the plumber", "intent": "contacts"}
+{"text": "make a pdf about machine learning", "intent": "document"}
+{"text": "create an excel sheet for my expenses", "intent": "document"}
+{"text": "prepare slides on climate change", "intent": "document"}
+{"text": "what's happening in the world", "intent": "news"}
+{"text": "give me today's headlines", "intent": "news"}
+{"text": "what is 18 percent of 2450", "intent": "calculate"}
+{"text": "convert 5 miles to kilometres", "intent": "calculate"}
+{"text": "square root of 144", "intent": "calculate"}
+{"text": "write a python function to reverse a string", "intent": "code"}
+{"text": "why does this loop never end in java", "intent": "code"}
+{"text": "how to make paneer butter masala", "intent": "recipe"}
+{"text": "what can I cook with potatoes and rice", "intent": "recipe"}
+{"text": "suggest a good thriller to watch", "intent": "entertainment"}
+{"text": "which book should I read next", "intent": "entertainment"}
+{"text": "tell me a joke", "intent": "fun"}
+{"text": "say something to cheer me up", "intent": "fun"}
+{"text": "how far is Mumbai from Surat", "intent": "maps"}
+{"text": "how do I get to the railway station", "intent": "maps"}
+{"text": "petrol pump near me", "intent": "maps"}
+{"text": "where is flight 6E 826", "intent": "travel"}
+{"text": "find a hotel in Goa", "intent": "travel"}
+{"text": "plan a trip to Jaipur for 3 days", "intent": "trip_planning"}
+{"text": "I want to visit Kerala for a week next month", "intent": "trip_planning"}
+{"text": "play Kesariya", "intent": "music"}
+{"text": "skip this song", "intent": "music"}
+{"text": "turn it down a little", "intent": "music"}
+{"text": "when is mom's birthday", "intent": "birthday"}
+{"text": "whose birthday is coming up", "intent": "birthday"}
+{"text": "send a whatsapp to Karan that I'm late", "intent": "whatsapp"}
+{"text": "do you remember what I told you about my exam", "intent": "memory"}
+{"text": "what did we talk about last time", "intent": "memory"}
+{"text": "hey how are you", "intent": "conversation"}
+{"text": "thanks, that's all", "intent": "conversation"}
+{"text": "who made you", "intent": "conversation"}

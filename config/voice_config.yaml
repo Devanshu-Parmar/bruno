@@ -1,0 +1,140 @@
+# ============================================================
+# BRUNO — Voice Pipeline Configuration
+# Fine-tune audio behavior, VAD, recording, and playback
+# ============================================================
+
+# ─── AUDIO HARDWARE ───
+audio:
+  sample_rate: 16000          # Hz (16000 is standard for speech)
+  channels: 1                 # Mono (1) — stereo not needed for speech
+  chunk_size: 1024            # Samples per read chunk
+  format: "float32"           # Audio format: float32 | int16
+  input_device: "default"     # Mic device (use scripts/test_microphone.py to find)
+  output_device: "default"    # Speaker device
+  
+  # Recording limits
+  max_recording_seconds: 30   # Max single utterance length
+  min_recording_seconds: 0.5  # Ignore very short sounds
+  
+  # Energy-based speech detection (backup to VAD)
+  energy_threshold: 0.01      # Minimum audio energy to consider as speech
+
+
+# ─── VOICE ACTIVITY DETECTION (VAD) ───
+vad:
+  engine: "webrtcvad"         # webrtcvad | silero
+  aggressiveness: 2           # 0-3 (0=least aggressive, 3=most)
+  
+  # Timing
+  silence_timeout_ms: 1500    # Stop recording after this much silence
+  speech_pad_ms: 300          # Pad speech start/end by this much
+  min_speech_ms: 250          # Ignore speech shorter than this
+  
+  # Silero VAD settings (if using silero)
+  silero_threshold: 0.5       # Speech probability threshold
+  silero_min_silence_ms: 500  # Minimum silence between utterances
+  
+
+# ─── WAKE WORD ───
+wake_word:
+  engine: "openwakeword"
+  phrase: "hey_bruno"
+  threshold: 0.5
+  
+  # Cooldown after activation (prevents re-trigger)
+  cooldown_seconds: 2.0
+  
+  # Buffer: how many seconds of audio to keep before wake word
+  pre_buffer_seconds: 0.5
+  
+  # Timeout: how long to wait for speech after wake word
+  post_wake_timeout_seconds: 5.0
+
+
+# ─── PIPELINE BEHAVIOR ───
+pipeline:
+  # Listening mode
+  always_listening: true       # Listen for wake word continuously
+  push_to_talk: false          # If true, only listen when key is held
+  push_to_talk_key: "space"    # Key to hold for push-to-talk
+  
+  # Audio feedback
+  confirmation_sound: true     # Play a beep when wake word detected
+  listening_indicator: true    # Show visual indicator when listening
+  
+  # Processing
+  noise_reduction: true        # Apply noise reduction before STT
+  normalize_audio: true        # Normalize volume levels
+  
+  # Conversation mode
+  # After responding, keep listening for follow-up without wake word
+  conversation_mode: true
+  conversation_timeout_seconds: 15.0  # How long to wait for follow-up
+  
+  # Interrupt: allow user to interrupt BRUNO while speaking
+  allow_interrupt: true
+  interrupt_sensitivity: 0.7   # How easily user can interrupt (0-1)
+
+
+# ─── TTS PLAYBACK ───
+playback:
+  # Speed adjustment
+  speed: 1.0                  # 0.5 = half speed, 2.0 = double
+  
+  # Volume
+  volume: 0.8                 # 0.0 - 1.0
+  
+  # Pause between sentences (makes speech more natural)
+  sentence_pause_ms: 200
+  
+  # Don't speak if response is too long — show on screen instead
+  max_speech_chars: 500
+  
+  # Fallback to text if TTS fails
+  fallback_to_text: true
+
+
+# ─── AUDIO EFFECTS (optional) ───
+effects:
+  # Beep sounds
+  wake_word_detected: "assets/sounds/wake_beep.wav"
+  listening_start: "assets/sounds/listen_start.wav"
+  listening_stop: "assets/sounds/listen_stop.wav"
+  error: "assets/sounds/error.wav"
+  success: "assets/sounds/success.wav"
+  
+  # Set to empty string "" to disable a sound
+
+
+# ─── SPEAKER IDENTIFICATION ───
+speaker_id:
+  enabled: false
+  
+  # Minimum audio length needed for identification (seconds)
+  min_audio_length: 1.5
+  
+  # Confidence threshold for positive identification
+  min_confidence: 0.7
+  
+  # Number of enrollment samples needed per speaker
+  enrollment_samples: 5
+  
+  # Profiles directory
+  profiles_dir: "./memory/db/profiles"
+
+
+# ─── PERFORMANCE TUNING ───
+performance:
+  # Use threading for audio capture (recommended)
+  threaded_capture: true
+  
+  # Audio buffer size (larger = more latency, fewer drops)
+  buffer_size_seconds: 5.0
+  
+  # STT batch processing (process multiple chunks at once)
+  stt_batch_mode: false
+  
+  # Preload models at startup (uses more RAM but faster first response)
+  preload_stt: true
+  preload_tts: true
+  preload_wake_word: true
